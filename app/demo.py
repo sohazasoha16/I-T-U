@@ -35,10 +35,27 @@ def week_of(persona: dict, week_index: int) -> dict:
     return next(w for w in persona["weeks"] if w["week_index"] == week_index)
 
 
-def log_answer_for(persona: dict, week_index: int, entry_id: str) -> Optional[str]:
-    """James's scripted answer to the question about one line of his log."""
+def log_text_for(persona: dict, week_index: int) -> str:
+    """The week's log as the person would have typed it, one bullet per line."""
+    lines = [f"- {entry['text']}"
+             for entry in week_of(persona, week_index).get("work_log", [])]
+    return "\n".join(lines)
+
+
+def _same_line(left: str, right: str) -> bool:
+    return " ".join(left.lower().split()) == " ".join(right.lower().split())
+
+
+def log_answer_for(persona: dict, week_index: int, entry_id: Optional[str] = None,
+                   entry_text: Optional[str] = None) -> Optional[str]:
+    """James's scripted answer for one line of his log.
+
+    The log can be typed in, so a line is found by what it says, not only by the id
+    our own parser gave it.
+    """
     for entry in week_of(persona, week_index).get("work_log", []):
-        if entry["id"] == entry_id:
+        if entry["id"] == entry_id or (entry_text and _same_line(entry["text"],
+                                                                 entry_text)):
             return entry.get("answer", {}).get("text")
     return None
 
@@ -174,9 +191,13 @@ def build_service(persona: dict, week: dict, db_path: str = ":memory:",
     return CheckinService(con, FixtureLLM(), clock, checklist=load_checklist(persona))
 
 
-def week_session(week_index: int = 1, db_path: str = ":memory:"
+def week_session(week_index: int = 1, db_path: str = ":memory:", ask_log: bool = True
                  ) -> tuple[CheckinService, dict, Checkin]:
-    """Earlier weeks played and confirmed, this week's questions asked and waiting."""
+    """Earlier weeks played and confirmed, then this week started.
+
+    ask_log=False stops before the questions, for the screen where the person hands in
+    their own log first.
+    """
     persona = load_persona()
     current = week_of(persona, week_index)
     clock = WeekClock(datetime.fromisoformat(current["date"] + "T09:00:00"))
@@ -188,9 +209,9 @@ def week_session(week_index: int = 1, db_path: str = ":memory:"
         play_log_week(svc, persona, week, verbose=False, auto_approve=True)
     clock.set_week(current)
     checkin = svc.start_checkin(persona["persona"]["user_id"], week_index)
-    for planned in svc.plan_week_from_log(persona["persona"]["user_id"],
-                                          entries_for_week(current)):
-        svc.ask_planned(checkin, planned, persona["persona"]["role"])
+    if ask_log:
+        svc.ask_week_from_log(checkin, entries_for_week(current),
+                              persona["persona"]["role"])
     return svc, persona, checkin
 
 

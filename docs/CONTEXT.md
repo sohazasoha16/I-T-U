@@ -108,6 +108,24 @@ plus a comment box for anything they do not cover.
 - `svc.respond()` is the single way in: option, comment, free text or any mix. Secrets are
   redacted on every path.
 
+## The screen (redesigned 2026-12-05)
+Three steps, shown as pills at the top: Your week -> Questions -> Confirm.
+- Step 1 is the person's own log: a box they type into or a .txt/.md they upload, parsed
+  by `entries_from_text`. The demo prefills it with James's week, but nothing stops them
+  replacing it. The questions are only asked once they hand it in.
+- Step 2 shows one question at a time with Back / Next, so they can move through the log
+  in any order; an already answered question is shown read-only with what they said.
+- A line is shown ONCE, as the card's heading. The question text no longer quotes it back
+  (`_LOG_NEW` / `_LOG_REPEAT` in llm.py), because the line is always on screen beside it.
+- A repeat question is two columns: "What we do now" (the recorded pipeline) beside
+  "This time" (the three choices). "The usual way" is a primary button that answers
+  immediately - one click really is one click. The other two reveal a prefilled box.
+- The answer box is prefilled with James's scripted answer for that line, found by the
+  text of the line rather than our entry id, since the log can be typed.
+- Confirm card buttons: "Looks right" primary, "Save my edits" secondary, "Drop it" quiet.
+- Styling is injected CSS in the app (`STYLE`), because Streamlit only reads
+  `.streamlit/config.toml` from the directory it is run in.
+
 ## The confirm screen (step 3)
 - `app/review.py` holds the logic and is tested; `scripts/confirm_app.py` is a thin Streamlit
   view over it. The screen runs the week in order: answer the questions, then confirm the

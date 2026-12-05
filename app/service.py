@@ -172,8 +172,14 @@ class CheckinService:
         return _row_to_question(row)
 
     def questions_of(self, checkin_id: str) -> list[Question]:
+        """Every question of a check-in, in the order they are put to the person:
+        a follow-up sits right after the question it came from."""
         return [_row_to_question(r) for r in self.con.execute(
-            "select * from questions where checkin_id = ? order by rowid", (checkin_id,))]
+            "select q.* from questions q"
+            " left join questions p on p.id = q.parent_question_id"
+            " where q.checkin_id = ?"
+            " order by coalesce(p.rowid, q.rowid), q.is_followup, q.rowid",
+            (checkin_id,))]
 
     def unanswered(self, checkin_id: str) -> list[Question]:
         """The questions still waiting for the person, in the order they were asked."""
@@ -184,6 +190,24 @@ class CheckinService:
             " (select 1 from answers a where a.question_id = q.id)"
             " order by coalesce(p.rowid, q.rowid), q.is_followup, q.rowid",
             (checkin_id,))]
+
+    def answer_of(self, question_id: str) -> Optional[Answer]:
+        """What the person said to one question, if they have answered it yet."""
+        row = self.con.execute(
+            "select * from answers where question_id = ? order by rowid desc limit 1",
+            (question_id,)).fetchone()
+        if row is None:
+            return None
+        return Answer(id=row["id"], checkin_id=row["checkin_id"],
+                      question_id=row["question_id"], text=row["text"],
+                      option_key=row["option_key"], redacted=bool(row["redacted"]),
+                      substance_score=row["substance_score"])
+
+    def ask_week_from_log(self, checkin: Checkin, entries: Iterable[WorkLogEntry],
+                          role: str) -> list[Question]:
+        """Ask about every line of the log the person just handed in."""
+        return [self.ask_planned(checkin, planned, role)
+                for planned in self.plan_week_from_log(checkin.owner_id, entries)]
 
     def _insert_answer(self, a: Answer) -> None:
         self.con.execute(

@@ -52,8 +52,8 @@ _FALLBACK = "Can you say how {t} works here, in your own words?"
 
 # Questions about a line of the person's own log. The line is quoted back so they can
 # see exactly what is being asked about.
-_LOG_NEW = 'You wrote: "{q}" That is new here - how did you do it, step by step?'
-_LOG_REPEAT = 'You wrote: "{q}" You have done this before - how was it done this time?'
+_LOG_NEW = "That is new here - how did you do it, step by step?"
+_LOG_REPEAT = "You have done this before - how was it done this time?"
 _LOG_DECISION = ('Should that become how we do "{s}" from now on, or was it a one-off?')
 
 # A stale or thin item is re-asked differently: confirm it rather than start again.
@@ -80,9 +80,9 @@ class FixtureLLM:
             return QuestionResponse(
                 text=_LOG_DECISION.format(s=req.subject or topic))
         if req.entry_text:
-            quote = _shorten(req.entry_text)
-            template = _LOG_REPEAT if reason == "repeat" else _LOG_NEW
-            return QuestionResponse(text=template.format(q=quote))
+            # The screen shows the line itself; the question does not repeat it.
+            return QuestionResponse(
+                text=_LOG_REPEAT if reason == "repeat" else _LOG_NEW)
         template = _REASON_TEMPLATES.get(reason) or _TEMPLATES.get(kind, _FALLBACK)
         return QuestionResponse(text=template.format(t=topic))
 

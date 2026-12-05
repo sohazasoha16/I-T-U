@@ -1,0 +1,15 @@
+# Used when the screen is run from this directory:
+#   streamlit run scripts/confirm_app.py
+[theme]
+base = "dark"
+primaryColor = "#7c9cf5"
+backgroundColor = "#14161c"
+secondaryBackgroundColor = "#1c1f28"
+textColor = "#e8e9ed"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

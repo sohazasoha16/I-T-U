@@ -186,8 +186,7 @@ def test_a_new_line_is_asked_for_its_steps(svc):
     assert first.entry_id == "W1-1" and first.gap.reason is GapReason.new
     chk = svc.start_checkin(USER["user_id"], 1)
     q = svc.ask_planned(chk, first, USER["role"])
-    assert "search service" in q.text and q.text.endswith("?")
-    assert q.entry_id == "W1-1"
+    assert q.text.endswith("?") and q.entry_id == "W1-1"
 
 
 def test_a_first_time_line_has_no_menu_just_a_box(svc):
@@ -543,3 +542,107 @@ def test_a_description_is_not_repeated_as_a_note(svc):
     svc.review(result.items[0].id, "approve")
     report = build_report(svc, chk)
     assert report.notes == [], "it became an item; it is not a loose note"
+
+
+# ---------------------------------------------------------------- the person's own input
+
+def test_a_typed_log_becomes_entries():
+    from app.worklog import entries_from_text
+    typed = """
+    - Deployed the search service to staging again.
+    * Rotated the API keys.
+
+    Paired on the new onboarding script.
+    """
+    entries = entries_from_text(typed)
+    assert [e.text for e in entries] == [
+        "Deployed the search service to staging again.",
+        "Rotated the API keys.",
+        "Paired on the new onboarding script.",
+    ]
+    assert len({e.id for e in entries}) == 3
+
+
+def test_an_empty_log_asks_nothing():
+    from app.worklog import entries_from_text
+    assert entries_from_text("   \n\n- \n") == []
+
+
+def test_a_typed_line_is_matched_like_any_other(svc):
+    from app.worklog import entries_from_text
+    deploy_item(svc)
+    typed = entries_from_text("- deployed the billing service to staging")
+    match = match_entry(typed[0], svc.confirmed_items())
+    assert match.kind is EntryKind.repeat and match.topic_key == DEPLOY
+
+
+def test_the_demo_hands_over_the_week_as_text():
+    from app.demo import log_text_for
+    text = log_text_for(PERSONA, 2)
+    assert text.splitlines() == [f"- {e['text']}" for e in WEEKS[2]["work_log"]]
+
+
+def test_james_answer_is_found_by_the_line_he_wrote():
+    """The log can be typed, so the prefill cannot depend on our own entry ids."""
+    from app.demo import log_answer_for
+    from app.worklog import entries_from_text
+    entries = entries_from_text(log_text_for_week(1))
+    first = entries[0]
+    assert first.id not in {e["id"] for e in WEEKS[1]["work_log"]}
+    assert log_answer_for(PERSONA, 1, first.id, first.text).startswith("I ran the test suite")
+    assert log_answer_for(PERSONA, 1, "nope", "something he never wrote") is None
+
+
+def log_text_for_week(week_index: int) -> str:
+    from app.demo import log_text_for
+    return log_text_for(PERSONA, week_index)
+
+
+def test_a_week_can_start_with_no_questions_asked():
+    from app.demo import week_session
+    svc, persona, chk = week_session(week_index=2, ask_log=False)
+    assert svc.unanswered(chk.id) == []
+    assert svc.confirmed_items(), "last week is still in the guide"
+
+
+def test_the_service_asks_a_whole_log_at_once(svc):
+    from app.worklog import entries_from_text
+    chk = svc.start_checkin(USER["user_id"], 1)
+    asked = svc.ask_week_from_log(chk, entries_from_text(log_text_for_week(1)),
+                                  USER["role"])
+    assert len(asked) == len(WEEKS[1]["work_log"])
+    assert [q.id for q in svc.unanswered(chk.id)] == [q.id for q in asked]
+
+
+def test_an_answered_question_can_be_read_back(svc):
+    chk = svc.start_checkin(USER["user_id"], 1)
+    planned = svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[1]))[0]
+    q = svc.ask_planned(chk, planned, USER["role"])
+    assert svc.answer_of(q.id) is None
+    scripted = next(e for e in WEEKS[1]["work_log"] if e["id"] == "W1-1")
+    svc.respond(chk, q, USER["role"], text=scripted["answer"]["text"])
+    stored = svc.answer_of(q.id)
+    assert stored is not None and stored.text.startswith("I ran the test suite")
+
+
+def test_the_question_does_not_repeat_the_line_back(svc):
+    """The screen shows his line once, as the heading; the question is the question."""
+    chk = svc.start_checkin(USER["user_id"], 1)
+    for planned in svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[1])):
+        q = svc.ask_planned(chk, planned, USER["role"])
+        assert planned.entry_text not in q.text
+        assert "You wrote" not in q.text
+        assert q.text.endswith("?")
+
+
+def test_a_followup_sits_next_to_its_parent_in_the_whole_list(svc):
+    """Navigation walks this list, so the decision must not land at the end."""
+    deploy_item(svc)
+    chk = svc.start_checkin(USER["user_id"], 3)
+    asked = svc.ask_week_from_log(chk, entries_for_week(WEEKS[3]), USER["role"])
+    scripted = next(e for e in WEEKS[3]["work_log"] if e["id"] == asked[0].entry_id)
+    svc.respond(chk, asked[0], USER["role"], option_key="new_way",
+                comment=scripted["answer"]["text"])
+    decision = svc.ask_planned(chk, svc.decision_question(asked[0]), USER["role"])
+    assert [q.id for q in svc.questions_of(chk.id)] == [
+        asked[0].id, decision.id, asked[1].id]

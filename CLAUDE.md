@@ -14,8 +14,9 @@ handover. The person confirms every item. Hackathon challenge: "Humans in the lo
 ## Commands
 - Tests: `python -m pytest -q tests -p no:cacheprovider`
 - Demo (James's four weeks from his log, from fixtures): `python -m app.demo`
-- Weekly check-in screen (answer the questions, then confirm the drafts):
-  `streamlit run scripts/confirm_app.py`
+- Weekly check-in screen (hand in your log, answer, confirm):
+  `streamlit run scripts/confirm_app.py` (run it from this directory so
+  `.streamlit/config.toml` applies)
 - Rebuild fixtures after changing `data/persona_james.json`: `python scripts/build_fixtures.py`
 - Windows + OneDrive: keep `-p no:cacheprovider` (pytest cache gets "access denied").
 
