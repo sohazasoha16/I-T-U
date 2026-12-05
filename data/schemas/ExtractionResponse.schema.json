@@ -105,6 +105,7 @@
             "mapping": {
               "access": "#/$defs/AccessPayload",
               "person": "#/$defs/PersonPayload",
+              "procedure": "#/$defs/ProcedurePayload",
               "resource": "#/$defs/ResourcePayload"
             },
             "propertyName": "type"
@@ -118,6 +119,9 @@
             },
             {
               "$ref": "#/$defs/PersonPayload"
+            },
+            {
+              "$ref": "#/$defs/ProcedurePayload"
             }
           ],
           "title": "Payload"
@@ -200,6 +204,58 @@
         "topic"
       ],
       "title": "PersonPayload",
+      "type": "object"
+    },
+    "ProcedurePayload": {
+      "description": "How a job is actually done here: the pipeline of actions, in order.",
+      "properties": {
+        "type": {
+          "const": "procedure",
+          "default": "procedure",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "steps": {
+          "description": "The pipeline, in order.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "when_to_use": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When To Use"
+        },
+        "known_catch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Known Catch"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProcedurePayload",
       "type": "object"
     },
     "ResourcePayload": {

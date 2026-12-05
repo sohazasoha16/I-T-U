@@ -26,6 +26,14 @@
           ],
           "default": null,
           "title": "Note"
+        },
+        "missing_fields": {
+          "description": "Key fields still empty on a confirmed item (reason='vague').",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
         }
       },
       "required": [
@@ -41,7 +49,8 @@
         "missing",
         "new",
         "stale",
-        "vague"
+        "vague",
+        "repeat"
       ],
       "title": "GapReason",
       "type": "string"
@@ -75,6 +84,32 @@
     },
     "qtype": {
       "$ref": "#/$defs/QuestionType"
+    },
+    "entry_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The line the person wrote, when the question is about their log.",
+      "title": "Entry Text"
+    },
+    "subject": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What we already call this thing, for a repeat question.",
+      "title": "Subject"
     },
     "recent_context": {
       "description": "Short facts from this week's earlier answers.",

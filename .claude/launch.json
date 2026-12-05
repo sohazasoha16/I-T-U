@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "confirm-screen",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "streamlit", "run", "scripts/confirm_app.py",
+                      "--server.port", "8501", "--server.headless", "true",
+                      "--browser.gatherUsageStats", "false"],
+      "port": 8501
+    }
+  ]
+}

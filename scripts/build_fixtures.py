@@ -2,8 +2,9 @@
 
 For each scripted answer we create the extraction a good model would return.
 A payload field is included only if most of its words appear in the answer,
-so an item never claims more than the person said. Answers that contain a
-secret are skipped here: step 3 redacts them first and gets its own fixture.
+so an item never claims more than the person said. An answer containing a secret
+is redacted first, exactly as the service does it, so the fixture key is the
+redacted text and no secret is ever written to disk.
 """
 import json
 import re
@@ -14,13 +15,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app.llm import cache_key  # noqa: E402
-from app.models import AccessPayload, PersonPayload, ResourcePayload  # noqa: E402
+from app.models import (  # noqa: E402
+    AccessPayload, PersonPayload, ProcedurePayload, ResourcePayload,
+)
+from app.redaction import scan  # noqa: E402
 
 PERSONA = json.loads((ROOT / "data" / "persona_james.json").read_text())
-CLASSES = {"access": AccessPayload, "resource": ResourcePayload, "person": PersonPayload}
-REQUIRED = {"access": ["system"], "resource": ["name"], "person": ["name_or_role", "topic"]}
+CLASSES = {"access": AccessPayload, "resource": ResourcePayload, "person": PersonPayload,
+           "procedure": ProcedurePayload}
+REQUIRED = {"access": ["system"], "resource": ["name"], "person": ["name_or_role", "topic"],
+            "procedure": ["name", "steps"]}
 FIELD_ALIASES = {"renewal": "renewal_note"}
-SECRET_MARKERS = [s for s in PERSONA["secret_test_strings"]["must_redact"]]
 
 
 def words(text: str) -> set[str]:
@@ -40,13 +45,49 @@ def best_sentence(answer: str, keywords: list[str]) -> str:
     return sentences[0]
 
 
+def log_fixtures() -> dict:
+    """Extractions for the answers James gives to questions about his own log.
+
+    An entry with no `truth` reuses an answer that already has a fixture, so it is skipped.
+    """
+    out = {}
+    for week in PERSONA["weeks"]:
+        for entry in week.get("work_log", []):
+            answer = entry.get("answer", {})
+            truth = entry.get("truth")
+            if not answer.get("text") or truth is None:
+                continue
+            text = scan(answer["text"]).redacted_text
+            kind = truth["type"]
+            cls = CLASSES[kind]
+            fields = {"type": kind}
+            for key, value in truth.items():
+                if key in cls.model_fields and key != "type":
+                    fields[key] = value
+            payload = cls.model_validate(fields)
+            missing = [f for f in cls.model_fields
+                       if f != "type" and f not in fields]
+            out[cache_key(text)] = {
+                "items": [{
+                    "topic_key": entry.get("topic_key") or entry["about"],
+                    "payload": json.loads(payload.model_dump_json()),
+                    "source_quote": best_sentence(text, [str(truth.get("steps", [""])[0])]),
+                    "confidence": "high",
+                    "missing_fields": missing,
+                }],
+                "substance_score": 3,
+                "needs_followup": False,
+                "followup_hint": None,
+            }
+    return out
+
+
 def build() -> dict:
     facts = {f["topic_key"]: f for f in PERSONA["planted_facts"]}
     out = {}
     for week in PERSONA["weeks"]:
         for ans in week["scripted_answers"]:
-            if any(s in ans["text"] for s in SECRET_MARKERS):
-                continue
+            text = scan(ans["text"]).redacted_text
             fact = facts[ans["gap"]]
             kind = fact["type"]
             cls = CLASSES[kind]
@@ -56,17 +97,17 @@ def build() -> dict:
                 k = FIELD_ALIASES.get(k, k)
                 if k not in cls.model_fields:
                     continue
-                if k in REQUIRED[kind] or covered(str(v), ans["text"]):
+                if k in REQUIRED[kind] or covered(str(v), text):
                     fields[k] = v
             for k in cls.model_fields:
                 if k != "type" and k not in fields and k != "renewal_date":
                     missing.append(k)
             payload = cls.model_validate(fields)
-            out[cache_key(ans["text"])] = {
+            out[cache_key(text)] = {
                 "items": [{
                     "topic_key": ans["gap"],
                     "payload": json.loads(payload.model_dump_json()),
-                    "source_quote": best_sentence(ans["text"], fact["keywords"]),
+                    "source_quote": best_sentence(text, fact["keywords"]),
                     "confidence": "high",
                     "missing_fields": missing,
                 }],
@@ -79,6 +120,7 @@ def build() -> dict:
 
 if __name__ == "__main__":
     fixtures = build()
+    fixtures.update(log_fixtures())
     dest = ROOT / "data" / "fixtures"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "extractions.json").write_text(json.dumps(fixtures, indent=2))

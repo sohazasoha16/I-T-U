@@ -1,19 +1,19 @@
 {
-  "1e485c16e9837778": {
+  "e5211a0eb5009f94": {
     "items": [
       {
-        "topic_key": "access.planning_software",
+        "topic_key": "access.source_repo",
         "payload": {
           "type": "access",
-          "system": "Mine planning software licence",
-          "who_grants": "technical services manager",
+          "system": "main code repository",
+          "who_grants": "the platform lead",
           "how_to_request": null,
-          "typical_wait": "3 days",
+          "typical_wait": "2 days",
           "renewal_date": null,
           "renewal_note": "each July",
-          "credential_pointer": "IT licence portal"
+          "credential_pointer": "company password vault"
         },
-        "source_quote": "The technical services manager approves it and it took 3 days.",
+        "source_quote": "The platform lead approves it and it took 2 days.",
         "confidence": "high",
         "missing_fields": [
           "how_to_request"
@@ -24,19 +24,19 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "a95bea7d89c2f064": {
+  "98e3b962c7919106": {
     "items": [
       {
-        "topic_key": "resource.permit_to_work",
+        "topic_key": "resource.deploy_runbook",
         "payload": {
           "type": "resource",
-          "name": "Permit-to-Work system",
+          "name": "Deploy runbook",
           "url": null,
-          "purpose": "any work in the active pit area",
+          "purpose": "any change going to production",
           "when_to_use": null,
-          "known_catch": "permits expire at end of shift"
+          "known_catch": "only covers the current release branch"
         },
-        "source_quote": "Any work in the active pit area needs a permit in the Permit-to-Work system.",
+        "source_quote": "Any change going to production follows the Deploy runbook.",
         "confidence": "high",
         "missing_fields": [
           "url",
@@ -48,41 +48,39 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "c8e93af0a60c26c1": {
+  "04fccdbdc99c0cc1": {
     "items": [
       {
-        "topic_key": "person.fifo_travel",
+        "topic_key": "person.code_review",
         "payload": {
           "type": "person",
-          "name_or_role": "travel coordinator",
-          "topic": "flights to site",
-          "how_to_reach": null,
-          "best_time": "book flights by Wednesday for the next roster"
+          "name_or_role": "senior developer on the team",
+          "topic": "code reviews",
+          "how_to_reach": "the review channel",
+          "best_time": "raise the pull request by Wednesday"
         },
-        "source_quote": "For flights to site you go through the travel coordinator.",
+        "source_quote": "For code reviews you ask a senior developer on the team in the review channel.",
         "confidence": "high",
-        "missing_fields": [
-          "how_to_reach"
-        ]
+        "missing_fields": []
       }
     ],
     "substance_score": 3,
     "needs_followup": false,
     "followup_hint": null
   },
-  "bf5bff83bcb3b089": {
+  "d7856463ba25f15b": {
     "items": [
       {
-        "topic_key": "resource.drone_approval",
+        "topic_key": "resource.incident_process",
         "payload": {
           "type": "resource",
-          "name": "Drone survey approval",
+          "name": "Production incident process",
           "url": null,
-          "purpose": "drone flights over the pit",
+          "purpose": "page the on-call engineer and raise a ticket the same day",
           "when_to_use": null,
-          "known_catch": "needs site safety advisor approval and a day's notice; no flights in blast windows"
+          "known_catch": "nothing ships while an incident is open"
         },
-        "source_quote": "Drone survey flights over the pit need approval from the site safety advisor and a day's notice.",
+        "source_quote": "A production incident means you page the on-call engineer and raise a ticket the same day.",
         "confidence": "high",
         "missing_fields": [
           "url",
@@ -94,21 +92,21 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "a31e347bd55a08a6": {
+  "69a2729cbd8414d7": {
     "items": [
       {
-        "topic_key": "access.site_card",
+        "topic_key": "access.vpn",
         "payload": {
           "type": "access",
-          "system": "Site access card",
-          "who_grants": "training coordinator",
-          "how_to_request": "complete online induction first",
-          "typical_wait": "1 day",
+          "system": "VPN access",
+          "who_grants": "the platform team",
+          "how_to_request": "complete the security induction first",
+          "typical_wait": "about a day",
           "renewal_date": null,
           "renewal_note": null,
           "credential_pointer": null
         },
-        "source_quote": "The site access card needs the online induction done first.",
+        "source_quote": "The VPN needs the security induction done first.",
         "confidence": "high",
         "missing_fields": [
           "renewal_note",
@@ -120,7 +118,7 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "75d28cb453b4f10f": {
+  "c576d509e222428f": {
     "items": [
       {
         "topic_key": "person.it_helpdesk",
@@ -140,25 +138,47 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "a3e908f1b26b3bec": {
+  "d02453286c789a98": {
     "items": [
       {
-        "topic_key": "access.planning_software",
+        "topic_key": "resource.ci_pipeline",
+        "payload": {
+          "type": "resource",
+          "name": "CI pipeline",
+          "url": "the build server",
+          "purpose": "check before you merge anything",
+          "when_to_use": null,
+          "known_catch": "goes red by 11am most days"
+        },
+        "source_quote": "Check before you merge anything on the CI pipeline on the build server.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "acb80e1bbba0fc25": {
+    "items": [
+      {
+        "topic_key": "access.source_repo",
         "payload": {
           "type": "access",
-          "system": "Mine planning software licence",
-          "who_grants": "technical services manager",
+          "system": "main code repository",
+          "who_grants": "the platform lead",
           "how_to_request": null,
-          "typical_wait": "3 days",
+          "typical_wait": "2 days",
           "renewal_date": null,
-          "renewal_note": null,
+          "renewal_note": "each July",
           "credential_pointer": null
         },
-        "source_quote": "My licence renews in July and the technical services manager still approves it, it took 3 days again.",
+        "source_quote": "Access is reviewed each July and the platform lead still approves it, it took 2 days again.",
         "confidence": "high",
         "missing_fields": [
           "how_to_request",
-          "renewal_note",
           "credential_pointer"
         ]
       }
@@ -167,21 +187,21 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "aa5f20316afae180": {
+  "b158fe108fc852a9": {
     "items": [
       {
-        "topic_key": "access.camp_room",
+        "topic_key": "access.staging_env",
         "payload": {
           "type": "access",
-          "system": "Camp room",
-          "who_grants": "camp manager",
-          "how_to_request": "ask by Thursday before roster starts",
+          "system": "staging environment",
+          "who_grants": "the platform lead",
+          "how_to_request": "ask by Thursday before the sprint review",
           "typical_wait": null,
           "renewal_date": null,
           "renewal_note": null,
           "credential_pointer": null
         },
-        "source_quote": "You ask the camp manager by Thursday before your roster starts.",
+        "source_quote": "You ask the platform lead by Thursday before the sprint review starts.",
         "confidence": "high",
         "missing_fields": [
           "typical_wait",
@@ -194,18 +214,18 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "4f5ac56fae86377d": {
+  "2bdb37e463a523c2": {
     "items": [
       {
-        "topic_key": "person.environmental_advisor",
+        "topic_key": "person.security_review",
         "payload": {
           "type": "person",
-          "name_or_role": "environmental advisor",
-          "topic": "ground disturbance permits",
+          "name_or_role": "security engineer",
+          "topic": "customer data",
           "how_to_reach": null,
           "best_time": "allow 5 working days"
         },
-        "source_quote": "Ground disturbance permits go through the environmental advisor.",
+        "source_quote": "Anything touching customer data goes through the security engineer first.",
         "confidence": "high",
         "missing_fields": [
           "how_to_reach"
@@ -216,23 +236,164 @@
     "needs_followup": false,
     "followup_hint": null
   },
-  "36b0c4356af466a8": {
+  "e7db87970ed3bf95": {
     "items": [
       {
-        "topic_key": "resource.shutdown_calendar",
+        "topic_key": "resource.release_calendar",
         "payload": {
           "type": "resource",
-          "name": "Plant shutdown calendar",
-          "url": "intranet.ironbark.example/shutdowns",
+          "name": "Release calendar",
+          "url": "wiki.ironbark.example/releases",
           "purpose": null,
           "when_to_use": null,
-          "known_catch": "updated each quarter; old printouts are wrong"
+          "known_catch": "moves every sprint, so a printed copy is wrong"
         },
-        "source_quote": "The plant shutdown calendar is at intranet.ironbark.example/shutdowns and is updated each quarter, so old printouts are wrong.",
+        "source_quote": "The Release calendar is on the team wiki at wiki.ironbark.example/releases and it moves every sprint, so a printed copy is wrong by Friday.",
         "confidence": "high",
         "missing_fields": [
           "purpose",
           "when_to_use"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "49efab5af8f7a3f8": {
+    "items": [
+      {
+        "topic_key": "procedure.deploy_to_staging",
+        "payload": {
+          "type": "procedure",
+          "name": "Deploying a service to staging",
+          "steps": [
+            "ran the test suite locally",
+            "pushed a release branch",
+            "waited for CI to go green",
+            "ran the deploy job for staging",
+            "checked the smoke test"
+          ],
+          "when_to_use": null,
+          "known_catch": null
+        },
+        "source_quote": "I ran the test suite locally, pushed a release branch, waited for CI to go green, then ran the deploy job for staging and checked the smoke test.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use",
+          "known_catch"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "b76f1e4e2537fab4": {
+    "items": [
+      {
+        "topic_key": "procedure.merge_a_change",
+        "payload": {
+          "type": "procedure",
+          "name": "Getting a change reviewed and merged",
+          "steps": [
+            "pushed a branch",
+            "opened a pull request",
+            "tagged a senior developer in the review channel",
+            "fixed the comments",
+            "squash-merged it on Wednesday"
+          ],
+          "when_to_use": null,
+          "known_catch": null
+        },
+        "source_quote": "I pushed a branch, opened a pull request, tagged a senior developer in the review channel, fixed the comments and squash-merged it on Wednesday.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use",
+          "known_catch"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "9d8a57d5c20342cf": {
+    "items": [
+      {
+        "topic_key": "procedure.rotate_api_keys",
+        "payload": {
+          "type": "procedure",
+          "name": "Rotating API keys",
+          "steps": [
+            "generated a new key in the payments sandbox console",
+            "updated the pointer in the password vault",
+            "redeployed the service",
+            "revoked the old key after an hour"
+          ],
+          "when_to_use": null,
+          "known_catch": null
+        },
+        "source_quote": "I generated a new key in the payments sandbox console, updated the pointer in the password vault, redeployed the service and revoked the old key after an hour.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use",
+          "known_catch"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "b6a14292915055fc": {
+    "items": [
+      {
+        "topic_key": "procedure.deploy_to_staging",
+        "payload": {
+          "type": "procedure",
+          "name": "Deploying by hand when CI is red",
+          "steps": [
+            "built the image locally",
+            "pushed it to the registry",
+            "ran the deploy job with the skip-ci flag"
+          ],
+          "when_to_use": null,
+          "known_catch": null
+        },
+        "source_quote": "CI was red because of a flaky test, so I followed the manual runbook: I built the image locally, pushed it to the registry and ran the deploy job with the skip-ci flag.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use",
+          "known_catch"
+        ]
+      }
+    ],
+    "substance_score": 3,
+    "needs_followup": false,
+    "followup_hint": null
+  },
+  "e7a8891488e182c3": {
+    "items": [
+      {
+        "topic_key": "procedure.deploy_to_staging",
+        "payload": {
+          "type": "procedure",
+          "name": "Deploying a service to staging",
+          "steps": [
+            "run deploy.sh with the service name",
+            "it runs the tests",
+            "builds the image",
+            "ships it to staging"
+          ],
+          "when_to_use": null,
+          "known_catch": null
+        },
+        "source_quote": "We moved to the one-step deploy script: you run deploy.sh with the service name and it runs the tests, builds the image and ships it to staging.",
+        "confidence": "high",
+        "missing_fields": [
+          "when_to_use",
+          "known_catch"
         ]
       }
     ],

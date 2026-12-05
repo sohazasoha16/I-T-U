@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "GapReason": {
+      "enum": [
+        "missing",
+        "new",
+        "stale",
+        "vague",
+        "repeat"
+      ],
+      "title": "GapReason",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "topic_key": {
+      "title": "Topic Key",
+      "type": "string"
+    },
+    "reason": {
+      "$ref": "#/$defs/GapReason"
+    },
+    "priority": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    },
+    "missing_fields": {
+      "description": "Key fields still empty on a confirmed item (reason='vague').",
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "topic_key",
+    "reason",
+    "priority"
+  ],
+  "title": "Gap",
+  "type": "object"
+}

@@ -23,9 +23,9 @@ def test_sql_schema_loads():
 def test_item_roundtrip_all_types():
     now = datetime(2026, 7, 6, 9, 0)
     payloads = [
-        m.AccessPayload(system="Case system", who_grants="supervisor"),
-        m.ResourcePayload(name="eCourts", url="https://example.invalid"),
-        m.PersonPayload(name_or_role="listings officer", topic="interpreters"),
+        m.AccessPayload(system="Main code repository", who_grants="platform lead"),
+        m.ResourcePayload(name="Deploy runbook", url="https://example.invalid"),
+        m.PersonPayload(name_or_role="senior developer", topic="code reviews"),
     ]
     for p, t in zip(payloads, ["access", "resource", "person"]):
         item = m.Item(id="i1", owner_id="u_james", item_type=t, topic_key=f"{t}.x",
@@ -97,18 +97,10 @@ def test_successor_qa_covers_answered_and_dont_know():
             assert q["cites_fact"] in fact_ids
 
 
-def test_planted_wrong_draft_points_at_a_real_fact():
-    topics = {f["topic_key"] for f in PERSONA["planted_facts"]}
-    for w in PERSONA["weeks"]:
-        for p in w["planted_wrong_drafts"]:
-            assert p["topic_key"] in topics
-            assert p["wrong_value"] != p["truth_value"]
-
-
 def test_week3_stale_case_is_real():
-    """Week 3 re-asks access.planning_software, which was first confirmed in week 1 (>90 days earlier)."""
+    """Week 3 re-asks access.source_repo, which was first confirmed in week 1 (>90 days earlier)."""
     from datetime import date
     d1 = date.fromisoformat(PERSONA["weeks"][0]["date"])
     d3 = date.fromisoformat(PERSONA["weeks"][2]["date"])
-    review = next(c for c in PERSONA["role_checklist"] if c["topic_key"] == "access.planning_software")["review_after_days"]
+    review = next(c for c in PERSONA["role_checklist"] if c["topic_key"] == "access.source_repo")["review_after_days"]
     assert (d3 - d1).days > review

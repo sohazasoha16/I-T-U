@@ -61,7 +61,7 @@ def test_cache_key_ignores_case_and_spacing():
 
 def test_questions_are_short_and_specific(svc):
     chk = svc.start_checkin(USER["user_id"], 1)
-    for topic in ["access.camp_room", "resource.blast_schedule", "person.it_helpdesk"]:
+    for topic in ["access.staging_env", "resource.ci_pipeline", "person.it_helpdesk"]:
         q = svc.ask(chk, topic, USER["role"])
         assert 10 < len(q.text) <= 240 and q.text.endswith("?")
 
