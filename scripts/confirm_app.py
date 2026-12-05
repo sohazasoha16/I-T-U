@@ -86,38 +86,35 @@ def draw_question(svc, persona, checkin, question) -> None:
                     if name == "type":
                         continue
                     if isinstance(value, list):
-                        st.markdown(f"**{field_label(name)}**")
-                        for step in value:
-                            st.markdown(f"1. {step}")
+                        # one markdown block, or every line renders as "1."
+                        steps = "\n".join(f"{n}. {step}"
+                                          for n, step in enumerate(value, start=1))
+                        st.markdown(f"**{field_label(name)}**\n\n{steps}")
                     else:
                         st.markdown(f"- **{field_label(name)}**: {value}")
                 if item.last_confirmed:
                     st.caption(f"You last confirmed this on {item.last_confirmed}.")
 
-    choices = [o.key for o in question.options]
-    if question.allow_free_text:
-        choices.append(FREE_TEXT)
+    # Choices are for something we have done before. A first line has nothing to
+    # compare itself to, so it is just a box.
     by_key = {o.key: o for o in question.options}
-
-    def show(key: str) -> str:
-        return "Something else - I will write it" if key == FREE_TEXT else by_key[key].label
-
-    writes_by_default = not any(o.outcome is AnswerOutcome.reconfirm
-                                for o in question.options)
-    picked = st.radio("Pick one", choices, format_func=show, key=f"pick_{question.id}",
-                      index=len(choices) - 1 if writes_by_default else 0)
+    picked = FREE_TEXT
+    if question.options:
+        picked = st.radio("How did it go?", [o.key for o in question.options],
+                          format_func=lambda key: by_key[key].label,
+                          key=f"pick_{question.id}", index=0)
     option = by_key.get(picked)
-    box_key = f"words_{question.id}"
     prompt = option.comment_prompt if option else "In your own words"
 
-    suggestion = log_answer_for(persona, checkin.week_index, question.entry_id)
-    if suggestion and (picked == FREE_TEXT or (option and option.comment_required)):
-        if st.button("Use James's answer for this week", key=f"fill_{question.id}"):
-            st.session_state[box_key] = suggestion
-            st.rerun()
-    words = st.text_area(prompt, key=box_key, height=110,
-                         placeholder="" if (option and option.comment_required) or
-                                     picked == FREE_TEXT else "optional")
+    # The box starts with what James wrote that week, so the demo has words to work
+    # with. Keyed by option, so switching choice gives a clean box.
+    box_key = f"words_{question.id}_{picked}"
+    wants_words = picked == FREE_TEXT or (option and option.comment_required)
+    if box_key not in st.session_state:
+        suggestion = log_answer_for(persona, checkin.week_index, question.entry_id)
+        st.session_state[box_key] = suggestion if (wants_words and suggestion) else ""
+    words = st.text_area(prompt, key=box_key, height=140 if wants_words else 90,
+                         placeholder="" if wants_words else "optional")
 
     if option and option.outcome is AnswerOutcome.reconfirm and not held:
         st.info("There is nothing recorded for this one yet, so there is nothing to "
@@ -131,8 +128,8 @@ def draw_question(svc, persona, checkin, question) -> None:
                 result = svc.respond(checkin, question, user["role"],
                                      option_key=picked, comment=words)
         except MissingFixture:
-            st.error("This offline demo has no model behind it, so a new answer needs a "
-                     "fixture. Pick one of the options, or use James's answer.")
+            st.error("This offline demo has no model behind it, so an answer it has not "
+                     "seen before cannot be read. Leave the suggested text as it is.")
             return
         except ValueError as problem:
             st.warning(str(problem))

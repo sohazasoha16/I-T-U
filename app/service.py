@@ -86,7 +86,9 @@ class CheckinService:
                      parent_question_id=planned.parent_question_id,
                      entry_id=planned.entry_id,
                      allow_free_text=planned.allow_free_text,
-                     options=planned.options or options_for(planned))
+                     # an empty list means "no menu", which is not the same as unset
+                     options=(planned.options if planned.options is not None
+                              else options_for(planned)))
         self.con.execute(
             "insert into questions(id, checkin_id, qtype, text, target_topic_key, gap_reason,"
             " is_followup, parent_question_id, options_json, allow_free_text, entry_id)"

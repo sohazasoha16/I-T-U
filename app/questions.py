@@ -82,21 +82,11 @@ WORK_REPEAT_OPTIONS: list[AnswerOption] = [
     AnswerOption(key="new_way", label="A completely new way",
                  outcome=AnswerOutcome.detail, comment_required=True,
                  comment_prompt="Describe the new way, step by step."),
-    AnswerOption(key="skip", label="Skip this one", outcome=AnswerOutcome.skip,
-                 comment_prompt="Anything worth adding? (optional)"),
 ]
 
-# Asked about a line we hold nothing for. His words are the point, so the box leads.
-WORK_NEW_OPTIONS: list[AnswerOption] = [
-    AnswerOption(key="asked", label="Someone walked me through it",
-                 outcome=AnswerOutcome.detail, comment_required=True,
-                 comment_prompt="Who, and what did they tell you to do?"),
-    AnswerOption(key="not_worth_it", label="Too small to write down",
-                 outcome=AnswerOutcome.skip,
-                 comment_prompt="Anything worth adding? (optional)"),
-    AnswerOption(key="skip", label="Skip this one", outcome=AnswerOutcome.skip,
-                 comment_prompt="Anything worth adding? (optional)"),
-]
+# A line we hold nothing for has nothing to compare itself to, so there is no menu
+# at all: the person writes it in their own words.
+WORK_NEW_OPTIONS: list[AnswerOption] = []
 
 # The one question that decides what the guide keeps. Only asked when something changed.
 DECISION_OPTIONS: list[AnswerOption] = [
@@ -124,6 +114,8 @@ def plan_from_matches(matches: Iterable[EntryMatch]) -> list[PlannedQuestion]:
         planned.append(PlannedQuestion(
             gap=gap, qtype=QuestionType.teach_back if repeat else QuestionType.story,
             entry_id=match.entry.id, entry_text=match.entry.text,
+            # A repeat is answered by picking one; a first line is answered in words.
+            allow_free_text=not repeat,
             options=[o.model_copy(deep=True)
                      for o in (WORK_REPEAT_OPTIONS if repeat else WORK_NEW_OPTIONS)],
         ))

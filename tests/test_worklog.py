@@ -184,11 +184,30 @@ def test_a_new_line_is_asked_for_its_steps(svc):
     planned = svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[1]))
     first = planned[0]
     assert first.entry_id == "W1-1" and first.gap.reason is GapReason.new
-    assert [o.key for o in first.options] == [o.key for o in WORK_NEW_OPTIONS]
     chk = svc.start_checkin(USER["user_id"], 1)
     q = svc.ask_planned(chk, first, USER["role"])
     assert "search service" in q.text and q.text.endswith("?")
     assert q.entry_id == "W1-1"
+
+
+def test_a_first_time_line_has_no_menu_just_a_box(svc):
+    """Nothing to compare it to, so there is nothing to pick from: he writes it."""
+    for planned in svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[1])):
+        assert planned.allow_free_text is True
+        assert planned.options == []
+
+
+def test_only_a_line_we_know_about_offers_choices(svc):
+    deploy_item(svc)
+    new_line, repeat_line = None, None
+    for planned in svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[2])):
+        if planned.gap.reason is GapReason.repeat:
+            repeat_line = planned
+        else:
+            new_line = planned
+    assert repeat_line and new_line
+    assert [o.key for o in repeat_line.options] == ["as_usual", "almost", "new_way"]
+    assert new_line.options == []
 
 
 def test_a_repeat_line_asks_how_it_went_this_time(svc):
@@ -196,7 +215,8 @@ def test_a_repeat_line_asks_how_it_went_this_time(svc):
     planned = svc.plan_week_from_log(USER["user_id"], entries_for_week(WEEKS[2]))
     repeat = next(p for p in planned if p.entry_id == "W2-1")
     assert repeat.gap.reason is GapReason.repeat
-    assert [o.key for o in repeat.options] == ["as_usual", "almost", "new_way", "skip"]
+    assert [o.key for o in repeat.options] == ["as_usual", "almost", "new_way"]
+    assert repeat.allow_free_text is False, "a repeat is answered by picking one"
     assert repeat.options == WORK_REPEAT_OPTIONS
     chk = svc.start_checkin(USER["user_id"], 2)
     q = svc.ask_planned(chk, repeat, USER["role"])
@@ -278,17 +298,19 @@ def test_almost_the_same_also_asks_the_decision(svc):
     assert svc.decision_question(q) is not None
 
 
-def test_skipping_a_line_changes_nothing(svc):
+def test_a_repeat_line_has_to_be_answered_by_picking_one(svc):
+    """No skip and no essay: the three choices are the whole menu."""
     _, item = deploy_item(svc)
-    before = svc.get_item(item.id).last_confirmed
     chk = svc.start_checkin(USER["user_id"], 2)
     planned = next(p for p in svc.plan_week_from_log(USER["user_id"],
                                                      entries_for_week(WEEKS[2]))
                    if p.entry_id == "W2-1")
     q = svc.ask_planned(chk, planned, USER["role"])
-    result = svc.respond(chk, q, USER["role"], option_key="skip")
-    assert result.outcome is AnswerOutcome.skip and result.reconfirmed == []
-    assert svc.get_item(item.id).last_confirmed == before
+    for refused in ("skip", "not_this_week"):
+        with pytest.raises(ValueError):
+            svc.respond(chk, q, USER["role"], option_key=refused)
+    with pytest.raises(ValueError):
+        svc.respond(chk, q, USER["role"], text="I will just write it out instead")
 
 
 # ---------------------------------------------------------------- replace vs exception

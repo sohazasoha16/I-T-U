@@ -343,7 +343,7 @@ def test_the_first_week_has_no_repeat_questions():
     svc, _, chk = week_session(week_index=1)
     for q in svc.unanswered(chk.id):
         assert q.gap_reason is GapReason.new
-        assert [o.key for o in q.options] == [o.key for o in WORK_NEW_OPTIONS]
+        assert q.options == [] and WORK_NEW_OPTIONS == []
 
 
 def test_the_demo_can_hand_over_james_own_words():
