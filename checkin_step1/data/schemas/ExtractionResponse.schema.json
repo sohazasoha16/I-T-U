@@ -1,0 +1,299 @@
+{
+  "$defs": {
+    "AccessPayload": {
+      "properties": {
+        "type": {
+          "const": "access",
+          "default": "access",
+          "title": "Type",
+          "type": "string"
+        },
+        "system": {
+          "title": "System",
+          "type": "string"
+        },
+        "who_grants": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Who Grants"
+        },
+        "how_to_request": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "How To Request"
+        },
+        "typical_wait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Typical Wait"
+        },
+        "renewal_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Renewal Date"
+        },
+        "credential_pointer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "WHERE the credential lives, never the secret itself.",
+          "title": "Credential Pointer"
+        }
+      },
+      "required": [
+        "system"
+      ],
+      "title": "AccessPayload",
+      "type": "object"
+    },
+    "DraftItem": {
+      "properties": {
+        "topic_key": {
+          "title": "Topic Key",
+          "type": "string"
+        },
+        "payload": {
+          "discriminator": {
+            "mapping": {
+              "access": "#/$defs/AccessPayload",
+              "person": "#/$defs/PersonPayload",
+              "resource": "#/$defs/ResourcePayload"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AccessPayload"
+            },
+            {
+              "$ref": "#/$defs/ResourcePayload"
+            },
+            {
+              "$ref": "#/$defs/PersonPayload"
+            }
+          ],
+          "title": "Payload"
+        },
+        "source_quote": {
+          "description": "Verbatim from the answer.",
+          "title": "Source Quote",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "missing_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "topic_key",
+        "payload",
+        "source_quote",
+        "confidence"
+      ],
+      "title": "DraftItem",
+      "type": "object"
+    },
+    "PersonPayload": {
+      "properties": {
+        "type": {
+          "const": "person",
+          "default": "person",
+          "title": "Type",
+          "type": "string"
+        },
+        "name_or_role": {
+          "title": "Name Or Role",
+          "type": "string"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "how_to_reach": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "How To Reach"
+        },
+        "best_time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Time"
+        }
+      },
+      "required": [
+        "name_or_role",
+        "topic"
+      ],
+      "title": "PersonPayload",
+      "type": "object"
+    },
+    "ResourcePayload": {
+      "properties": {
+        "type": {
+          "const": "resource",
+          "default": "resource",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "purpose": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Purpose"
+        },
+        "when_to_use": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When To Use"
+        },
+        "known_catch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Known Catch"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ResourcePayload",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/DraftItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "substance_score": {
+      "maximum": 4,
+      "minimum": 0,
+      "title": "Substance Score",
+      "type": "integer"
+    },
+    "needs_followup": {
+      "title": "Needs Followup",
+      "type": "boolean"
+    },
+    "followup_hint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What concrete detail is missing (name, link, example).",
+      "title": "Followup Hint"
+    }
+  },
+  "required": [
+    "items",
+    "substance_score",
+    "needs_followup"
+  ],
+  "title": "ExtractionResponse",
+  "type": "object"
+}

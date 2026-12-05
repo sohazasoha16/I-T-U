@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "text": {
+      "description": "One short, specific question.",
+      "maxLength": 240,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "title": "QuestionResponse",
+  "type": "object"
+}

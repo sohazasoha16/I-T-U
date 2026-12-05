@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "role": {
+      "title": "Role",
+      "type": "string"
+    },
+    "question_text": {
+      "title": "Question Text",
+      "type": "string"
+    },
+    "answer_text": {
+      "title": "Answer Text",
+      "type": "string"
+    },
+    "known_topic_keys": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Known Topic Keys",
+      "type": "array"
+    }
+  },
+  "required": [
+    "role",
+    "question_text",
+    "answer_text"
+  ],
+  "title": "ExtractionRequest",
+  "type": "object"
+}

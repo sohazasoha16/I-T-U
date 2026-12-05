@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "answer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Answer"
+    },
+    "cited_item_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Cited Item Ids",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "answered",
+        "dont_know"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "route_to": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Person to ask when status is dont_know.",
+      "title": "Route To"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "KBAnswer",
+  "type": "object"
+}

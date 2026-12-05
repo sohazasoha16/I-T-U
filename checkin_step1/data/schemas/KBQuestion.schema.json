@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "asker_id": {
+      "title": "Asker Id",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "asker_id",
+    "text"
+  ],
+  "title": "KBQuestion",
+  "type": "object"
+}

@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "Gap": {
+      "properties": {
+        "topic_key": {
+          "title": "Topic Key",
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/$defs/GapReason"
+        },
+        "priority": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "topic_key",
+        "reason",
+        "priority"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "GapReason": {
+      "enum": [
+        "missing",
+        "new",
+        "stale",
+        "vague"
+      ],
+      "title": "GapReason",
+      "type": "string"
+    },
+    "QuestionType": {
+      "enum": [
+        "story",
+        "exception",
+        "who_where",
+        "newcomer_trap",
+        "hidden_rule",
+        "counterfactual",
+        "teach_back"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    }
+  },
+  "description": "Input to the question-phrasing call. The gap and type are chosen by code.",
+  "properties": {
+    "role": {
+      "title": "Role",
+      "type": "string"
+    },
+    "week_index": {
+      "title": "Week Index",
+      "type": "integer"
+    },
+    "gap": {
+      "$ref": "#/$defs/Gap"
+    },
+    "qtype": {
+      "$ref": "#/$defs/QuestionType"
+    },
+    "recent_context": {
+      "description": "Short facts from this week's earlier answers.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Recent Context",
+      "type": "array"
+    }
+  },
+  "required": [
+    "role",
+    "week_index",
+    "gap",
+    "qtype"
+  ],
+  "title": "QuestionRequest",
+  "type": "object"
+}
