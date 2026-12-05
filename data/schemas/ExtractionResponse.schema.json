@@ -61,6 +61,19 @@
           "default": null,
           "title": "Renewal Date"
         },
+        "renewal_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Free text such as 'each July'.",
+          "title": "Renewal Note"
+        },
         "credential_pointer": {
           "anyOf": [
             {

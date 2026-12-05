@@ -61,6 +61,7 @@ class AccessPayload(BaseModel):
     how_to_request: Optional[str] = None
     typical_wait: Optional[str] = None
     renewal_date: Optional[date] = None
+    renewal_note: Optional[str] = Field(None, description="Free text such as 'each July'.")
     credential_pointer: Optional[str] = Field(
         None, description="WHERE the credential lives, never the secret itself."
     )
